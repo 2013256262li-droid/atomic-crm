@@ -17,12 +17,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
 
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import type { Contact, Task as TData } from "../types";
 import { TaskEdit } from "./TaskEdit";
 import { TaskEditSheet } from "./TaskEditSheet";
 import { TaskDueStatus } from "./TaskDueStatus";
+import { getTaskDueStatus, isDone } from "./tasksPredicate";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 export const Task = ({
@@ -87,10 +89,27 @@ export const Task = ({
   }, [queryClient, isUpdatePending, isSuccess, variables]);
 
   const labelId = `checkbox-list-label-${task.id}`;
+  const taskIsDone = isDone({ due_date: task.due_date, done_date: task.done_date ?? null });
+  const taskStatus = getTaskDueStatus(task.due_date, taskIsDone);
+
+  const getTaskWrapperStyles = () => {
+    if (taskIsDone) {
+      return "pl-3";
+    }
+    switch (taskStatus) {
+      case "overdue":
+        return "pl-2 border-l-2 border-destructive bg-destructive/5 rounded-l-sm";
+      case "today":
+        return "pl-2 border-l-2 border-chart-5 bg-chart-5/5 rounded-l-sm";
+      case "upcoming":
+      default:
+        return "pl-3";
+    }
+  };
 
   return (
     <>
-      <div className="flex items-start justify-between">
+      <div className={cn("flex items-start justify-between", getTaskWrapperStyles())}>
         <div
           className="flex items-start gap-2 flex-1"
           onClick={isMobile ? handleCheck() : undefined}
@@ -103,7 +122,10 @@ export const Task = ({
             className="mt-1"
           />
           <div className={`flex-grow ${task.done_date ? "line-through" : ""}`}>
-            <div className="text-sm">
+            <div className={cn(
+              "text-sm",
+              taskStatus === "overdue" && !taskIsDone && "text-destructive"
+            )}>
               {task.type && task.type !== "none" && (
                 <>
                   <span className="font-semibold text-sm">
