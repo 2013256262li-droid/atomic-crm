@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import {
   ListContextProvider,
   ResourceContextProvider,
@@ -7,11 +8,38 @@ import {
 
 import { TasksIterator } from "./TasksIterator";
 
+type TaskListVariant = "overdue" | "today" | "upcoming";
+
 type TaskListProps = {
   tasks: any[];
   title: string;
   showContact?: boolean;
   isMobile: boolean;
+  variant?: TaskListVariant;
+};
+
+const getVariantStyles = (variant: TaskListVariant) => {
+  switch (variant) {
+    case "overdue":
+      return "text-destructive font-semibold";
+    case "today":
+      return "text-chart-5 font-semibold";
+    case "upcoming":
+    default:
+      return "text-muted-foreground font-medium";
+  }
+};
+
+const getVariantDotColor = (variant: TaskListVariant) => {
+  switch (variant) {
+    case "overdue":
+      return "hsl(var(--destructive))";
+    case "today":
+      return "hsl(var(--chart-5))";
+    case "upcoming":
+    default:
+      return "hsl(var(--muted-foreground))";
+  }
 };
 
 export const TaskListFilter = ({
@@ -19,6 +47,7 @@ export const TaskListFilter = ({
   title,
   showContact,
   isMobile,
+  variant = "upcoming",
 }: TaskListProps) => {
   const translate = useTranslate();
   const listContext = useList({
@@ -33,7 +62,18 @@ export const TaskListFilter = ({
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-xs uppercase tracking-wider text-muted-foreground font-medium mb-2">
+      <p
+        className={cn(
+          "text-xs uppercase tracking-wider mb-2 inline-flex items-center gap-1.5",
+          getVariantStyles(variant)
+        )}
+      >
+        {(variant === "overdue" || variant === "today") && (
+          <span
+            className="w-2 h-2 rounded-full"
+            style={{ backgroundColor: getVariantDotColor(variant) }}
+          />
+        )}
         {title}
       </p>
       <ResourceContextProvider value="tasks">
