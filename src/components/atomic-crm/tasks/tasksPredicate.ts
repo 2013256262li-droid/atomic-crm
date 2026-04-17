@@ -46,3 +46,21 @@ export const isDueLater = (dateString: string) => {
   const dueDate = new Date(dateString);
   return dueDate >= endOfWeek(new Date(), { weekStartsOn: 0 });
 };
+
+export type TaskDueStatusType = "overdue" | "today" | "upcoming";
+
+export const getTaskDueStatus = (
+  dateString: string,
+  isDone: boolean
+): TaskDueStatusType => {
+  if (isDone) {
+    return "upcoming";
+  }
+  if (isOverdue(dateString)) {
+    return "overdue";
+  }
+  if (isDueToday(dateString)) {
+    return "today";
+  }
+  return "upcoming";
+};

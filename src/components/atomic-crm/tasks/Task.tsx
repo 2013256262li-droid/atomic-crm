@@ -9,7 +9,6 @@ import {
 } from "ra-core";
 import { useEffect, useState } from "react";
 import { ReferenceField } from "@/components/admin/reference-field";
-import { DateField } from "@/components/admin/date-field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -23,6 +22,7 @@ import { useConfigurationContext } from "../root/ConfigurationContext";
 import type { Contact, Task as TData } from "../types";
 import { TaskEdit } from "./TaskEdit";
 import { TaskEditSheet } from "./TaskEditSheet";
+import { TaskDueStatus } from "./TaskDueStatus";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 export const Task = ({
@@ -121,10 +121,13 @@ export const Task = ({
               )}
               {task.text}
             </div>
-            <div className="text-sm text-muted-foreground">
+            <div className="text-sm">
               {translate("resources.tasks.fields.due_short")}
               &nbsp;
-              <DateField source="due_date" record={task} showDate showTime />
+              <TaskDueStatus
+                dueDate={task.due_date}
+                doneDate={task.done_date ?? null}
+              />
               {showContact && (
                 <ReferenceField<TData, Contact>
                   source="contact_id"

@@ -106,12 +106,14 @@ export const TasksListByDueDate = ({
         title={translate("resources.tasks.filters.overdue")}
         showContact={showContact}
         isMobile={isMobile}
+        variant="overdue"
       />
       <TaskListFilter
         tasks={dueTodayTasks}
         title={translate("resources.tasks.filters.today")}
         showContact={showContact}
         isMobile={isMobile}
+        variant="today"
       />
       <TaskListFilter
         tasks={dueTomorrowTasks}

@@ -5,6 +5,9 @@ import {
   isDueTomorrow,
   isDueThisWeek,
   isDueLater,
+  isDone,
+  isRecentlyDone,
+  getTaskDueStatus,
 } from "./tasksPredicate";
 import { startOfToday } from "date-fns/startOfToday";
 import { endOfToday } from "date-fns/endOfToday";
@@ -203,6 +206,92 @@ describe("tasksPredicate", () => {
       expect(isDueTomorrow(twoDaysFromNow)).toBe(false);
       expect(isDueThisWeek(twoDaysFromNow)).toBe(true);
       expect(isDueLater(twoDaysFromNow)).toBe(false);
+    });
+  });
+
+  describe("isDone", () => {
+    it("returns true when done_date is not null", () => {
+      const task = {
+        due_date: new Date().toISOString(),
+        done_date: new Date().toISOString(),
+      };
+      expect(isDone(task)).toBe(true);
+    });
+
+    it("returns false when done_date is null", () => {
+      const task = {
+        due_date: new Date().toISOString(),
+        done_date: null,
+      };
+      expect(isDone(task)).toBe(false);
+    });
+  });
+
+  describe("isRecentlyDone", () => {
+    it("returns true when task was marked as done less than 5 minutes ago", () => {
+      const threeMinutesAgo = new Date(Date.now() - 3 * 60 * 1000);
+      const task = {
+        due_date: new Date().toISOString(),
+        done_date: threeMinutesAgo.toISOString(),
+      };
+      expect(isRecentlyDone(task)).toBe(true);
+    });
+
+    it("returns false when task was marked as done more than 5 minutes ago", () => {
+      const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
+      const task = {
+        due_date: new Date().toISOString(),
+        done_date: tenMinutesAgo.toISOString(),
+      };
+      expect(isRecentlyDone(task)).toBe(false);
+    });
+
+    it("returns false when task is not done", () => {
+      const task = {
+        due_date: new Date().toISOString(),
+        done_date: null,
+      };
+      expect(isRecentlyDone(task)).toBe(false);
+    });
+  });
+
+  describe("getTaskDueStatus", () => {
+    it("returns 'overdue' for overdue task that is not done", () => {
+      const overdueDate = new Date(
+        today.getTime() - 24 * 60 * 60 * 1000,
+      ).toISOString();
+      expect(getTaskDueStatus(overdueDate, false)).toBe("overdue");
+    });
+
+    it("returns 'today' for task due today that is not done", () => {
+      const todayDate = today.toISOString();
+      expect(getTaskDueStatus(todayDate, false)).toBe("today");
+    });
+
+    it("returns 'upcoming' for future task that is not done", () => {
+      const futureDate = new Date(
+        today.getTime() + 24 * 60 * 60 * 1000,
+      ).toISOString();
+      expect(getTaskDueStatus(futureDate, false)).toBe("upcoming");
+    });
+
+    it("returns 'upcoming' for overdue task that is already done", () => {
+      const overdueDate = new Date(
+        today.getTime() - 24 * 60 * 60 * 1000,
+      ).toISOString();
+      expect(getTaskDueStatus(overdueDate, true)).toBe("upcoming");
+    });
+
+    it("returns 'upcoming' for task due today that is already done", () => {
+      const todayDate = today.toISOString();
+      expect(getTaskDueStatus(todayDate, true)).toBe("upcoming");
+    });
+
+    it("returns 'upcoming' for future task that is already done", () => {
+      const futureDate = new Date(
+        today.getTime() + 24 * 60 * 60 * 1000,
+      ).toISOString();
+      expect(getTaskDueStatus(futureDate, true)).toBe("upcoming");
     });
   });
 });
