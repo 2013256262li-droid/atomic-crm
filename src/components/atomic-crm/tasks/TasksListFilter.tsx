@@ -75,6 +75,18 @@ export const TaskListFilter = ({
           />
         )}
         {title}
+        <span
+          className={cn(
+            "ml-1 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-medium",
+            variant === "overdue"
+              ? "bg-destructive/10 text-destructive"
+              : variant === "today"
+                ? "bg-chart-5/10 text-chart-5"
+                : "bg-muted text-muted-foreground"
+          )}
+        >
+          {total}
+        </span>
       </p>
       <ResourceContextProvider value="tasks">
         <ListContextProvider value={listContext}>

@@ -51,13 +51,15 @@ describe("TaskListFilter", () => {
 
   it("renders the section title", async () => {
     const tasks = [createTask(1, today)];
-    const screen = await render(
+    const { container } = await render(
       <TaskListFilter tasks={tasks} title="Today" isMobile={false} />,
       {
         wrapper: Wrapper,
       },
     );
-    await expect.element(screen.getByText("Today")).toBeInTheDocument();
+    const titleElement = container.querySelector("p");
+    expect(titleElement).toBeInTheDocument();
+    expect(titleElement?.textContent).toContain("Today");
   });
 
   it("does not show Load more when tasks fit in one page", async () => {
